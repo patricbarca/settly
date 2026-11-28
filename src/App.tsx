@@ -66,6 +66,7 @@ export default function App() {
   // Resultado del enlace de regalo de Pro (?pro=CODIGO): "ok" o la clave del error.
   const [promoResult, setPromoResult] = useState<string | null>(null);
   const [joinPending, setJoinPending] = useState<string | null>(null);
+  const [joinFailed, setJoinFailed] = useState(false);
   const [joinPreview, setJoinPreview] = useState<{
     token: string;
     groupName: string;
@@ -241,6 +242,8 @@ export default function App() {
       if (!token) return;
       sessionStorage.removeItem("settly.pendingJoin");
       getJoinPreview(token).then((preview) => {
+        // Link caducado, falso o sin conexión: antes no pasaba nada en pantalla.
+        if (!preview) { setJoinFailed(true); return; }
         if (preview && preview.unclaimed.length > 0) {
           // Hay personas añadidas sin cuenta en el grupo: dejamos que el
           // invitado elija "soy yo" en vez de crear un miembro nuevo directo.
@@ -263,7 +266,7 @@ export default function App() {
   }
 
   function handleJoin(r: JoinResult) {
-    if (!r) return;
+    if (!r) { setJoinFailed(true); return; }
     if (r.status === "joined") { addGroup(r.group); setActiveGroup(r.group.id); return; }
     setJoinPending(r.groupName);
     if (r.ownerId) {
@@ -519,6 +522,23 @@ export default function App() {
             <p className="text-sm text-muted mb-4">{t("joinReq.sentBody", { group: joinPending })}</p>
             <button
               onClick={() => setJoinPending(null)}
+              className="w-full rounded-2xl py-2.5 text-sm font-semibold text-white"
+              style={{ background: "var(--teal)" }}
+            >
+              {t("common.ok")}
+            </button>
+          </div>
+        </Overlay>
+      )}
+
+      {joinFailed && (
+        <Overlay onClose={() => setJoinFailed(false)}>
+          <div className="glass-strong rounded-3xl w-full max-w-sm p-6 text-center anim-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="text-4xl mb-2">🔗</div>
+            <h3 className="font-display text-xl font-bold mb-1">{t("joinReq.failTitle")}</h3>
+            <p className="text-sm text-muted mb-4">{t("joinReq.failBody")}</p>
+            <button
+              onClick={() => setJoinFailed(false)}
               className="w-full rounded-2xl py-2.5 text-sm font-semibold text-white"
               style={{ background: "var(--teal)" }}
             >

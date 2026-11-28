@@ -708,6 +708,8 @@ const DICT: Record<string, { es: string; en: string }> = {
   "joinReq.accept": { es: "Aceptar", en: "Accept" },
   "joinReq.reject": { es: "Rechazar", en: "Decline" },
   "joinReq.someone": { es: "Alguien", en: "Someone" },
+  "joinReq.failTitle": { es: "No pudimos abrir la invitación", en: "We couldn't open the invite" },
+  "joinReq.failBody": { es: "El link puede haber caducado (duran 7 días) o no hay conexión. Pide a quien te invitó que te mande uno nuevo desde el botón de compartir del grupo.", en: "The link may have expired (they last 7 days) or you're offline. Ask whoever invited you to send a new one from the group's share button." },
   "joinReq.sentTitle": { es: "Solicitud enviada", en: "Request sent" },
   "joinReq.sentBody": { es: "El dueño de «{group}» tiene que aceptarte. Te avisaremos y el grupo aparecerá en tu lista.", en: "The owner of “{group}” needs to accept you. We'll let you know and the group will show up in your list." },
   "joinReq.pushTitle": { es: "Alguien quiere unirse", en: "Someone wants to join" },
