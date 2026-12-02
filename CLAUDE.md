@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### iOS 1.8 (2026-12-02)
+- `MARKETING_VERSION` 1.7 → **1.8** en los 4 `buildSettings` (App + ShareExtension). Lleva la tarjeta de solicitudes para unirse, el aviso si falla el link y todo lo web desde el 19-oct.
+
 ### Link de invitación: aviso si falla en vez de no hacer nada (2026-11-28)
 - Caso Finde Byron: Elena abría el link y no pasaba nada (no llegó ninguna solicitud al servidor). Si `preview_invite` o `join_by_token` fallaban (link caducado/falso, sin red, error), `App.tsx` lo ignoraba en silencio. Ahora sale el modal "No pudimos abrir la invitación" (`joinReq.failTitle/failBody`). `tsc` limpio; no probado en pantalla. Elena, Ellen, Arantxa y Aida se aceptaron a mano en la DB (como el dueño, `approve_join_request`). ⚠️ App Store 1.7 no tiene la tarjeta de solicitudes → los dueños con esa versión no pueden aceptar; publicar 1.8.
 
