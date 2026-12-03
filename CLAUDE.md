@@ -51,6 +51,10 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### "Editar gastos" de un pago: también para quien pagó/recibió + ahora sí se guarda (2026-12-03)
+- En Saldos (modo Directo), al desplegar un pago del historial, **"Editar gastos"** lo ven el dueño **y** las personas del pago (from/to/settledBy, mismo criterio que "Cancelar pago"). Sirve para asignar a gastos los pagos hechos en Simplificado tras pasar a Directo.
+- **Bug arreglado:** `EditPaymentExpensesModal` guardaba por el blob (`updateGroup`), y `update_group_data` deja ganar al servidor en pagos ya guardados → el cambio no persistía. Ahora va por `patch_settlement` (`rewriteGroupItems`), borra el `expensePayments` viejo y muestra error si falla (`pay.editFailed`). Requiere conexión. `tsc` limpio; no probado en pantalla.
+
 ### iOS 1.8 (2026-12-02)
 - `MARKETING_VERSION` 1.7 → **1.8** en los 4 `buildSettings` (App + ShareExtension). Lleva la tarjeta de solicitudes para unirse, el aviso si falla el link y todo lo web desde el 19-oct.
 

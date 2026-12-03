@@ -948,6 +948,7 @@ const DICT: Record<string, { es: string; en: string }> = {
   "pay.logEmpty": { es: "Todavía no hay pagos registrados.", en: "No payments logged yet." },
   "pay.logCovers": { es: "Cubre: {items}", en: "Covers: {items}" },
   "pay.editExpenses": { es: "Editar gastos", en: "Edit expenses" },
+  "pay.editFailed": { es: "No se pudo guardar. Revisa tu conexión.", en: "Couldn't save. Check your connection." },
   "pay.editExpensesTitle": { es: "¿Qué gastos cubre este pago?", en: "Which expenses does this payment cover?" },
   "pay.matchesPaid": { es: "Coincide con lo pagado ({amt})", en: "Matches what was paid ({amt})" },
   "pay.overPaid": { es: "Te pasas por {amt} de lo pagado", en: "That's {amt} more than what was paid" },

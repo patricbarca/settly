@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Group, Settlement } from "../lib/types";
-import { updateGroup } from "../lib/store";
+import { rewriteGroupItems } from "../lib/store";
 import { expenseDebtsBetween } from "../lib/split";
 import { money, displayName } from "../lib/format";
 import { useT } from "../lib/i18n";
@@ -50,15 +50,27 @@ export function EditPaymentExpensesModal({
     });
   }
 
-  function save() {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Va por el RPC patch_settlement: un guardado del blob no puede cambiar un
+  // pago ya guardado (el servidor gana por id), así que antes no persistía.
+  // El desglose por gasto viejo (expensePayments) deja de valer: se borra.
+  async function save() {
     const expenseIds = [...selected];
-    updateGroup(group.id, (g) => ({
-      ...g,
-      settlements: (g.settlements ?? []).map((s) =>
-        s.id === settlement.id ? { ...s, expenseIds: expenseIds.length ? expenseIds : undefined } : s
+    const patch = { expenseIds: expenseIds.length ? expenseIds : null, expensePayments: null } as unknown as Partial<Settlement>;
+    const next = {
+      ...group,
+      settlements: (group.settlements ?? []).map((s) =>
+        s.id === settlement.id ? { ...s, expenseIds: expenseIds.length ? expenseIds : undefined, expensePayments: undefined } : s
       ),
-    }));
-    onClose();
+    };
+    setBusy(true);
+    setFailed(false);
+    const ok = await rewriteGroupItems(group.id, next, { expenses: [], settlements: [{ id: settlement.id, patch }] });
+    setBusy(false);
+    if (ok) onClose();
+    else setFailed(true);
   }
 
   return (
@@ -117,7 +129,8 @@ export function EditPaymentExpensesModal({
         </div>
 
         <div className="flex gap-2 mt-4">
-          <button onClick={save} className="glass-strong rounded-full px-5 py-2.5 font-medium hover-lift">
+          {failed && <span className="text-xs mr-2" style={{ color: "var(--coral)" }}>{t("pay.editFailed")}</span>}
+          <button onClick={save} disabled={busy} className="glass-strong rounded-full px-5 py-2.5 font-medium hover-lift disabled:opacity-50">
             {t("common.save")}
           </button>
           <button onClick={onClose} className="glass rounded-full px-5 py-2.5 text-muted hover-lift">
