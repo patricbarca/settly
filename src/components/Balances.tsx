@@ -502,7 +502,7 @@ function CurrencyBalances({ group, mode = "full" }: { group: Group; mode?: "full
                       {covered.length > 0 && (
                         <div className="text-[11px] text-muted">{t("pay.logCovers", { items: covered.join(", ") })}</div>
                       )}
-                      {isOwner && direct && (
+                      {(isOwner || canCancel(s)) && direct && (
                         <button
                           onClick={() => setEditSettlement(s)}
                           className="rounded-full px-2.5 py-1 text-[10px] font-semibold hover-lift shrink-0"
