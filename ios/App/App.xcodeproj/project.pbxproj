@@ -20,6 +20,7 @@
 		51D2E15811DA91C0E194C12B /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 605B85A008D69FA092AD0F36 /* AppShortcuts.strings */; };
 		53FD4C57EFFD11B6FDF84F0C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17A9B754BB023FDAC3B61644 /* Foundation.framework */; };
 		5A25FFD0A074C778FA7C80CD /* SharedImagePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5768969560CAE7A3A25EB152 /* SharedImagePlugin.swift */; };
+		B33C2B326A73CBA063AAAE46 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DAFD90E230D8844A0DA57E2 /* SceneDelegate.swift */; };
 		BC9AEA9A981EA816F00CA687 /* SettliaIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B4135A52E0D42914D4F9B1 /* SettliaIntents.swift */; };
 		C003A8370A11FE4CA086DDD0 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5537C262E2C2E6250E23278C /* ShareViewController.swift */; };
 		CF4DE83382C1F588ABC9FE03 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1014B576DFA7D9CA5BAF7A77 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -68,6 +69,7 @@
 		5537C262E2C2E6250E23278C /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		5768969560CAE7A3A25EB152 /* SharedImagePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedImagePlugin.swift; sourceTree = "<group>"; };
 		656B42F4E69006993A3146B4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		7DAFD90E230D8844A0DA57E2 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		CCCC6E3E2FF861B2005CEA4B /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		FB208DD1BBD3A727E6D6361F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -148,6 +150,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				5768969560CAE7A3A25EB152 /* SharedImagePlugin.swift */,
 				4C9929318AFC392CD6F5EFAA /* MainViewController.swift */,
+				7DAFD90E230D8844A0DA57E2 /* SceneDelegate.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -275,6 +278,7 @@
 				BC9AEA9A981EA816F00CA687 /* SettliaIntents.swift in Sources */,
 				5A25FFD0A074C778FA7C80CD /* SharedImagePlugin.swift in Sources */,
 				3C81DEA428A0985F07686ED7 /* MainViewController.swift in Sources */,
+				B33C2B326A73CBA063AAAE46 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -331,11 +335,11 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = KY72Q4Y3V3;
 				GENERATE_INFOPLIST_FILE = YES;
-				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Settlia;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -516,11 +520,11 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = KY72Q4Y3V3;
 				GENERATE_INFOPLIST_FILE = YES;
-				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Settlia;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;

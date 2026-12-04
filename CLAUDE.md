@@ -51,6 +51,11 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### 🐛 iOS 1.8 se cerraba al abrir: adoptado el ciclo de vida por escenas (UIScene) (2026-12-04)
+- **Causa (registro del iPhone, iOS 27.2 beta):** cierre en `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. Codemagic compila con `xcode: latest` = **Xcode 27**, y una app enlazada con el SDK 27 que no usa UIScene se cierra al abrirse. No era código nuestro nuevo.
+- **Fix:** `SceneDelegate.swift` nuevo (reenvía deep links, Universal Links y actividades a `ApplicationDelegateProxy`, también en arranque en frío) + `UIApplicationSceneManifest` en `Info.plist` (`UISceneStoryboardFile = Main`, una sola escena). Añadido al target App con la gema `xcodeproj`. Los métodos de URL del `AppDelegate` ya no los llama iOS (se dejan).
+- **Hay que volver a construir en Codemagic y probar en el iPhone:** arranque, login con Google (vuelve por `app.settlia.pwa://`), Siri/Atajos y el link de invitación.
+
 ### "Editar gastos" de un pago: también para quien pagó/recibió + ahora sí se guarda (2026-12-03)
 - En Saldos (modo Directo), al desplegar un pago del historial, **"Editar gastos"** lo ven el dueño **y** las personas del pago (from/to/settledBy, mismo criterio que "Cancelar pago"). Sirve para asignar a gastos los pagos hechos en Simplificado tras pasar a Directo.
 - **Bug arreglado:** `EditPaymentExpensesModal` guardaba por el blob (`updateGroup`), y `update_group_data` deja ganar al servidor en pagos ya guardados → el cambio no persistía. Ahora va por `patch_settlement` (`rewriteGroupItems`), borra el `expensePayments` viejo y muestra error si falla (`pay.editFailed`). Requiere conexión. `tsc` limpio; no probado en pantalla.
