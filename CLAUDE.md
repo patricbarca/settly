@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### iOS 1.8.1 (2026-12-04)
+- La 1.8 se aprobó (con el cierre al abrir en iOS 27) → Apple cerró su train (90062/90186). `MARKETING_VERSION` → **1.8.1** en los 4 `buildSettings`, para publicar el arreglo de UIScene (PR #379).
+
 ### 🐛 iOS 1.8 se cerraba al abrir: adoptado el ciclo de vida por escenas (UIScene) (2026-12-04)
 - **Causa (registro del iPhone, iOS 27.2 beta):** cierre en `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. Codemagic compila con `xcode: latest` = **Xcode 27**, y una app enlazada con el SDK 27 que no usa UIScene se cierra al abrirse. No era código nuestro nuevo.
 - **Fix:** `SceneDelegate.swift` nuevo (reenvía deep links, Universal Links y actividades a `ApplicationDelegateProxy`, también en arranque en frío) + `UIApplicationSceneManifest` en `Info.plist` (`UISceneStoryboardFile = Main`, una sola escena). Añadido al target App con la gema `xcodeproj`. Los métodos de URL del `AppDelegate` ya no los llama iOS (se dejan).
