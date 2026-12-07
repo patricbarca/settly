@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### iOS 1.8.2 (2026-12-07)
+- La 1.8.1 se aprobó → train cerrado (90062/90186). `MARKETING_VERSION` → **1.8.2** en los 4 `buildSettings` (lleva el plan de pagos estable de Simplificado).
+
 ### Simplificado: el plan de pagos ya no se reordena al pagar (2026-12-07)
 - Caso Finde Byron: al marcar "Aida → Elena" la app recalculaba todo y salían parejas nuevas (Delfi → Ellen, Aida → Ellen $2,01…). `computeSettle` (`split.ts`) ahora calcula el plan **solo con los gastos** (`greedy`) y cada pago se descuenta de **su pareja**; si un pago no encaja (a otra persona o de otro importe) se recalcula todo como antes. Probado con los datos del grupo: pagar una fila solo la quita (o la reduce si es parcial). `tsc` limpio.
 
