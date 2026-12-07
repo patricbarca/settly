@@ -48,6 +48,30 @@ export interface Settlement_ {
 
 /** Saldos por persona + reparto con el mínimo de transferencias.
  *  Los pagos ya confirmados (settlements) reducen las deudas. */
+function greedy(ids: string[], bal: Record<string, number>): Transfer[] {
+  const cred: { id: string; v: number }[] = [];
+  const deb: { id: string; v: number }[] = [];
+  ids.forEach((id) => {
+    const v = Math.round(bal[id] * 100) / 100;
+    if (v > 0.01) cred.push({ id, v });
+    else if (v < -0.01) deb.push({ id, v: -v });
+  });
+  cred.sort((a, b) => b.v - a.v);
+  deb.sort((a, b) => b.v - a.v);
+  const out: Transfer[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < deb.length && j < cred.length) {
+    const amt = Math.min(deb[i].v, cred[j].v);
+    out.push({ from: deb[i].id, to: cred[j].id, amount: amt });
+    deb[i].v -= amt;
+    cred[j].v -= amt;
+    if (deb[i].v < 0.01) i++;
+    if (cred[j].v < 0.01) j++;
+  }
+  return out;
+}
+
 export function computeSettle(
   members: Member[],
   expenses: Expense[],
@@ -73,36 +97,44 @@ export function computeSettle(
     ids.forEach((id) => (owed[id] += sh[id] || 0));
   }
 
+  // Plan base: transferencias simplificadas SOLO con los gastos. Los pagos se
+  // descuentan después de su pareja, así el plan no se reordena al pagar
+  // (antes, cada pago recalculaba todo y aparecían parejas nuevas).
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const baseNet: Record<string, number> = {};
+  ids.forEach((id) => (baseNet[id] = paid[id] - owed[id]));
+  const plan = greedy(ids, baseNet);
+
   // un pago (marcado o confirmado): 'from' salda su deuda con 'to'
   for (const s of settlements) {
     if (!settles(s)) continue;
     if (paid[s.from] != null) paid[s.from] += Number(s.amount || 0);
     if (owed[s.to] != null) owed[s.to] += Number(s.amount || 0);
+    let left = Number(s.amount || 0);
+    for (const t of plan) {
+      if (left <= 0.005) break;
+      if (t.from !== s.from || t.to !== s.to) continue;
+      const take = Math.min(t.amount, left);
+      t.amount -= take;
+      left -= take;
+    }
   }
 
   const net: Record<string, number> = {};
-  ids.forEach((id) => (net[id] = Math.round((paid[id] - owed[id]) * 100) / 100));
+  ids.forEach((id) => (net[id] = r2(paid[id] - owed[id])));
 
-  const cred: { id: string; v: number }[] = [];
-  const deb: { id: string; v: number }[] = [];
-  ids.forEach((id) => {
-    if (net[id] > 0.01) cred.push({ id, v: net[id] });
-    else if (net[id] < -0.01) deb.push({ id, v: -net[id] });
-  });
-  cred.sort((a, b) => b.v - a.v);
-  deb.sort((a, b) => b.v - a.v);
-
-  const transfers: Transfer[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < deb.length && j < cred.length) {
-    const amt = Math.min(deb[i].v, cred[j].v);
-    transfers.push({ from: deb[i].id, to: cred[j].id, amount: Math.round(amt * 100) / 100 });
-    deb[i].v -= amt;
-    cred[j].v -= amt;
-    if (deb[i].v < 0.01) i++;
-    if (cred[j].v < 0.01) j++;
+  // Si los pagos no encajan con el plan (a otra persona, de más o de menos),
+  // se recalcula todo como antes con los saldos reales.
+  const implied: Record<string, number> = {};
+  ids.forEach((id) => (implied[id] = 0));
+  for (const t of plan) {
+    implied[t.from] -= t.amount;
+    implied[t.to] += t.amount;
   }
+  const fits = ids.every((id) => Math.abs(net[id] - implied[id]) <= 0.01);
+  const transfers: Transfer[] = (fits ? plan : greedy(ids, net))
+    .map((t) => ({ ...t, amount: r2(t.amount) }))
+    .filter((t) => t.amount > 0.01);
 
   return { paid, owed, net, transfers };
 }
