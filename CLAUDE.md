@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### 🐛 "Ask about a payment" cerraba Settlia en iOS 27.2 beta → iOS 1.8.3 (2026-12-17)
+- Registro del iPhone (1.8.1, iOS 27.2 beta 24B5089g): `EXC_BAD_ACCESS` salto a dirección 0 dentro de la acción de AppIntents (proceso en segundo plano). Desde el 7-dic no llegaba ningún pago de Wallet. Sospecha: los puentes `async` de Swift (`URLSession.data(for:)`, `notificationSettings()`, `center.add`) apuntan a un símbolo que esa beta no tiene. Ahora van por `Compat` (APIs con callback + continuation) en `SettliaIntents.swift`. `MARKETING_VERSION` → **1.8.3**. **No probado en iPhone**: si sigue cerrándose, pedir el registro nuevo.
+
 ### iOS 1.8.2 (2026-12-07)
 - La 1.8.1 se aprobó → train cerrado (90062/90186). `MARKETING_VERSION` → **1.8.2** en los 4 `buildSettings` (lleva el plan de pagos estable de Simplificado).
 

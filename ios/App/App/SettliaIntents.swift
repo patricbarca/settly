@@ -257,6 +257,29 @@ enum PaymentPrefs {
 
 /// Guarda un pago en la bandeja del grupo Personal sin abrir la app (RPC
 /// wallet_capture con la clave pública + el token de este dispositivo).
+/// Versiones con callback de APIs del sistema. Las variantes `async` de Swift
+/// se cerraban (salto a dirección 0) al ejecutar la acción en segundo plano en
+/// iOS 27.2 beta; las de callback no dependen de ese puente.
+enum Compat {
+    static func data(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        try await withCheckedThrowingContinuation { c in
+            URLSession.shared.dataTask(with: req) { d, r, e in
+                if let e = e { c.resume(throwing: e) }
+                else { c.resume(returning: (d ?? Data(), r ?? URLResponse())) }
+            }.resume()
+        }
+    }
+    static func settings(_ center: UNUserNotificationCenter) async -> UNNotificationSettings {
+        await withCheckedContinuation { c in center.getNotificationSettings { c.resume(returning: $0) } }
+    }
+    static func categories(_ center: UNUserNotificationCenter) async -> Set<UNNotificationCategory> {
+        await withCheckedContinuation { c in center.getNotificationCategories { c.resume(returning: $0) } }
+    }
+    static func add(_ center: UNUserNotificationCenter, _ req: UNNotificationRequest) async -> Bool {
+        await withCheckedContinuation { c in center.add(req) { c.resume(returning: $0 == nil) } }
+    }
+}
+
 enum WalletCapture {
     static func send(merchant: String, amount: Double, id: String) async -> Bool {
         let d = PaymentPrefs.defaults
@@ -276,7 +299,7 @@ enum WalletCapture {
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await Compat.data(req)
             guard (resp as? HTTPURLResponse)?.statusCode == 200,
                   let s = String(data: data, encoding: .utf8) else { return false }
             return s.contains("ok") || s.contains("dup")
@@ -301,7 +324,7 @@ enum WalletCapture {
         d.set(day, forKey: PaymentPrefs.digestDayKey)
 
         let center = UNUserNotificationCenter.current()
-        let s = await center.notificationSettings()
+        let s = await Compat.settings(center)
         guard s.authorizationStatus == .authorized || s.authorizationStatus == .provisional else { return }
         let L = PaymentPrefs.L
         let c = UNMutableNotificationContent()
@@ -314,7 +337,7 @@ enum WalletCapture {
         let fc = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         let req = UNNotificationRequest(identifier: "settlia.digest", content: c,
                                         trigger: UNCalendarNotificationTrigger(dateMatching: fc, repeats: false))
-        try? await center.add(req)
+        _ = await Compat.add(center, req)
     }
 }
 
@@ -341,14 +364,14 @@ final class PaymentNotifications: NSObject, NotificationHandlerProtocol, UNUserN
             intentIdentifiers: [],
             options: []
         )
-        let existing = await center.notificationCategories()
+        let existing = await Compat.categories(center)
         center.setNotificationCategories(existing.filter { $0.identifier != category }.union([cat]))
     }
 
     /// Devuelve false si el usuario no permite notificaciones.
     static func post(merchant: String, amount: String, key: String) async -> Bool {
         let center = UNUserNotificationCenter.current()
-        let settings = await center.notificationSettings()
+        let settings = await Compat.settings(center)
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             || settings.authorizationStatus == .ephemeral else { return false }
         await registerCategory()
@@ -362,7 +385,7 @@ final class PaymentNotifications: NSObject, NotificationHandlerProtocol, UNUserN
         c.sound = .default
         c.userInfo = ["settliaPay": true, "merchant": merchant, "amount": amount, "key": key]
         let req = UNNotificationRequest(identifier: "settlia.pay." + UUID().uuidString, content: c, trigger: nil)
-        do { try await center.add(req) } catch { return false }
+        if !(await Compat.add(center, req)) { return false }
         return true
     }
 
