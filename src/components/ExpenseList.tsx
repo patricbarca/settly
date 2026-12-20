@@ -497,7 +497,7 @@ export function ExpenseList({ group }: { group: Group }) {
             {editing.items?.length ? (
               // Gasto repartido por ítem/plato → editor por ítem (igual que se ingresó).
               <ItemizedExpenseEditor
-                group={group}
+                group={editing.currency ? { ...group, currency: editing.currency } : group}
                 initial={{
                   label: editing.label,
                   items: editing.items,

@@ -111,8 +111,8 @@ export function ScanReceiptModal({
   // aplicar la conversión — el escaneo puede fallar al detectarla si el
   // ticket no trae símbolo/código visible (el prompt cae a EUR por defecto).
   async function confirmCurrency(code: string) {
-    const res = pendingScan;
-    if (!res) return;
+    if (!pendingScan) return;
+    const res = scaleThousands(pendingScan, code);
     setPendingScan(null);
     setStage("analyzing");
 
@@ -552,4 +552,26 @@ function countableQty(name: string, qty: number | undefined): number {
   const q = Math.max(1, Math.round(qty || 1));
   if (q > 1 && (MEASURE_RE.test(name || "") || q > 30)) return 1;
   return q;
+}
+
+/** En Vietnam muchos tickets imprimen los precios en miles ("190" = 190.000 ₫).
+ *  Si la moneda es VND y todo es pequeño (ningún precio ≥ 10.000 y total < 100.000),
+ *  se multiplica todo por 1000. */
+function scaleThousands<T extends { total: number; subtotal: number; items: { price: number }[]; fees?: { amount: number }[]; tax?: { amount: number } | null }>(r: T, code: string): T {
+  if (resolveToCode(code) !== "VND") return r;
+  const prices = r.items.map((i) => Number(i.price) || 0);
+  const maxP = Math.max(0, ...prices);
+  const tot = r.total || prices.reduce((a, b) => a + b, 0);
+  if (maxP <= 0 || maxP >= 10000 || tot >= 100000) return r;
+  return {
+    ...r,
+    total: (r.total || 0) * 1000,
+    subtotal: (r.subtotal || 0) * 1000,
+    items: r.items.map((i) => {
+      const u = (i as { unitPrice?: number }).unitPrice;
+      return { ...i, price: i.price * 1000, ...(typeof u === "number" ? { unitPrice: u * 1000 } : {}) };
+    }),
+    fees: r.fees?.map((f) => ({ ...f, amount: f.amount * 1000 })),
+    tax: r.tax ? { ...r.tax, amount: r.tax.amount * 1000 } : r.tax,
+  };
 }

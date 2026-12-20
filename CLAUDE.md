@@ -51,6 +51,10 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Escáner: precios de Vietnam "en miles" + editar un gasto por ítems en su moneda (2026-12-20)
+- Caso "Breakfast at Café" (grupo `Vietnam 🇻🇳`): el ticket imprime 190 por 190.000 ₫ → se guardó 1.240 VND. `ScanReceiptModal` → `scaleThousands()`: si la moneda es **VND**, ningún precio ≥ 10.000 y el total < 100.000, multiplica todo ×1000 (ítems, total, subtotal, recargos, impuesto). Dato corregido en la DB (1.240.000 VND, repartos ×1000).
+- Editar un gasto por ítems mostraba los importes en la moneda del grupo (AUD): `ExpenseList` ahora pasa `{...group, currency: editing.currency}` al `ItemizedExpenseEditor`. `tsc` limpio; no probado en pantalla.
+
 ### 🐛 "Ask about a payment" cerraba Settlia en iOS 27.2 beta → iOS 1.8.3 (2026-12-17)
 - Registro del iPhone (1.8.1, iOS 27.2 beta 24B5089g): `EXC_BAD_ACCESS` salto a dirección 0 dentro de la acción de AppIntents (proceso en segundo plano). Desde el 7-dic no llegaba ningún pago de Wallet. Sospecha: los puentes `async` de Swift (`URLSession.data(for:)`, `notificationSettings()`, `center.add`) apuntan a un símbolo que esa beta no tiene. Ahora van por `Compat` (APIs con callback + continuation) en `SettliaIntents.swift`. `MARKETING_VERSION` → **1.8.3**. **No probado en iPhone**: si sigue cerrándose, pedir el registro nuevo.
 
