@@ -185,12 +185,19 @@ enum PaymentPrefs {
         let h = defaults.object(forKey: digestHourKey) as? Int ?? 20
         return min(max(h, 0), 23)
     }
-    static func dayString(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.string(from: d)
+    /// Fecha local con funciones de C (time/localtime_r). En iOS 27.2 beta, la
+    /// acción en segundo plano se cerraba al usar `Date()` de Swift (símbolo que
+    /// falta en esa beta); aquí no se usa `Date` en ningún momento.
+    static func localParts(daysAhead: Int = 0) -> (y: Int, m: Int, d: Int, h: Int) {
+        var t = time(nil) + time_t(daysAhead * 86400)
+        var tmv = tm()
+        localtime_r(&t, &tmv)
+        return (Int(tmv.tm_year) + 1900, Int(tmv.tm_mon) + 1, Int(tmv.tm_mday), Int(tmv.tm_hour))
+    }
+
+    static func todayString(daysAhead: Int = 0) -> String {
+        let p = localParts(daysAhead: daysAhead)
+        return String(format: "%04d-%02d-%02d", p.y, p.m, p.d)
     }
 
     static var minAmount: Double { defaults.double(forKey: minKey) }
@@ -211,7 +218,7 @@ enum PaymentPrefs {
     /// Pagos que van solos a "Personal": la web los recoge al abrirse.
     static func enqueue(merchant: String, amount: String, inbox: Bool = false, id: String = UUID().uuidString) {
         var q = list(queueKey)
-        var item = ["id": id, "merchant": String(merchant.prefix(80)), "amount": amount, "date": dayString(Date())]
+        var item = ["id": id, "merchant": String(merchant.prefix(80)), "amount": amount, "date": todayString()]
         if inbox { item["inbox"] = "1" }
         q.append(item)
         defaults.set(Array(q.suffix(200)), forKey: queueKey)
@@ -295,7 +302,7 @@ enum WalletCapture {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String: Any] = [
             "p_token": tok, "p_id": id, "p_merchant": String(merchant.prefix(80)),
-            "p_amount": amount, "p_date": PaymentPrefs.dayString(Date()),
+            "p_amount": amount, "p_date": PaymentPrefs.todayString(),
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
@@ -312,13 +319,10 @@ enum WalletCapture {
     /// con el mismo id en cada pago, así solo queda uno con el número al día.
     static func bumpDigest() async {
         let d = PaymentPrefs.defaults
-        let cal = Calendar.current
-        var comps = cal.dateComponents([.year, .month, .day], from: Date())
-        comps.hour = PaymentPrefs.digestHour
-        comps.minute = 0
-        var fire = cal.date(from: comps) ?? Date()
-        if fire <= Date() { fire = cal.date(byAdding: .day, value: 1, to: fire) ?? fire }
-        let day = PaymentPrefs.dayString(fire)
+        let hour = PaymentPrefs.digestHour
+        let ahead = PaymentPrefs.localParts().h >= hour ? 1 : 0
+        let fp = PaymentPrefs.localParts(daysAhead: ahead)
+        let day = PaymentPrefs.todayString(daysAhead: ahead)
         let n = (d.string(forKey: PaymentPrefs.digestDayKey) == day ? d.integer(forKey: PaymentPrefs.digestCountKey) : 0) + 1
         d.set(n, forKey: PaymentPrefs.digestCountKey)
         d.set(day, forKey: PaymentPrefs.digestDayKey)
@@ -334,7 +338,7 @@ enum WalletCapture {
             : L("Guardamos \(n) pagos con Apple Pay en Mis gastos. ¿Alguno era compartido?", "We saved \(n) Apple Pay payments to Spending. Was any shared?")
         c.categoryIdentifier = PaymentNotifications.digestCategory
         c.sound = .default
-        let fc = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        let fc = DateComponents(year: fp.y, month: fp.m, day: fp.d, hour: hour, minute: 0)
         let req = UNNotificationRequest(identifier: "settlia.digest", content: c,
                                         trigger: UNCalendarNotificationTrigger(dateMatching: fc, repeats: false))
         _ = await Compat.add(center, req)
