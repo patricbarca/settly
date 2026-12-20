@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### "Ask about a payment" sin `Date` de Swift → iOS 1.8.4 (2026-12-20)
+- La 1.8.3 se seguía cerrando (registro: salto a dirección 0 con metadatos de `Date` en los registros, iOS 27.2 beta 24B5089g vs SDK 27C47). La acción ya no usa `Date`/`Calendar`/`DateFormatter`: fecha local con `time`/`localtime_r` (`PaymentPrefs.localParts/todayString`) y el aviso nocturno con `DateComponents`. `MARKETING_VERSION` → **1.8.4**. El usuario no puede actualizar iOS (roaming). No probado en iPhone.
+
 ### Escáner: precios de Vietnam "en miles" + editar un gasto por ítems en su moneda (2026-12-20)
 - Caso "Breakfast at Café" (grupo `Vietnam 🇻🇳`): el ticket imprime 190 por 190.000 ₫ → se guardó 1.240 VND. `ScanReceiptModal` → `scaleThousands()`: si la moneda es **VND**, ningún precio ≥ 10.000 y el total < 100.000, multiplica todo ×1000 (ítems, total, subtotal, recargos, impuesto). Dato corregido en la DB (1.240.000 VND, repartos ×1000).
 - Editar un gasto por ítems mostraba los importes en la moneda del grupo (AUD): `ExpenseList` ahora pasa `{...group, currency: editing.currency}` al `ItemizedExpenseEditor`. `tsc` limpio; no probado en pantalla.
