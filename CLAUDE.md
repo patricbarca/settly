@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Escáner: comprobantes de pago con tarjeta + separador de miles (2026-12-20)
+- Un comprobante del datáfono (VietinBank, solo "TOTAL/TỔNG: VND 11,715,000", sin platos) salía vacío. `scan-receipt` **v59**: regla nueva para comprobantes de tarjeta (items [] pero total, moneda y nombre del comercio) y para separadores de miles (VND/IDR/KRW/CLP/COP/JPY: "11,715,000" = once millones). El cliente ya convierte el total en una sola línea cuando no hay ítems. No probado con la foto real.
+
 ### "Ask about a payment" sin `Date` de Swift → iOS 1.8.4 (2026-12-20)
 - La 1.8.3 se seguía cerrando (registro: salto a dirección 0 con metadatos de `Date` en los registros, iOS 27.2 beta 24B5089g vs SDK 27C47). La acción ya no usa `Date`/`Calendar`/`DateFormatter`: fecha local con `time`/`localtime_r` (`PaymentPrefs.localParts/todayString`) y el aviso nocturno con `DateComponents`. `MARKETING_VERSION` → **1.8.4**. El usuario no puede actualizar iOS (roaming). No probado en iPhone.
 
