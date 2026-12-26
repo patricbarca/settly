@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Escáner: regla de "miles de dong" también en el SERVIDOR (2026-12-26, `scan-receipt` v60)
+- Caso "Dinner at restaurant" (Vietnam): el ticket imprime 231.481 (punto = miles) y se guardó 3.590,02 VND. El arreglo del cliente (`scaleThousands` en `ScanReceiptModal`) no llegaba porque la app del iPhone es un build viejo. Ahora la función multiplica ×1000 en el servidor (VND/IDR, total < 100.000 y ningún precio ≥ 10.000), así vale para cualquier build; el cliente no vuelve a escalar (ya no cumple la condición). Prompt: en VND el punto nunca es decimal. Gasto corregido en la DB (3.590.020). No probado con un ticket nuevo.
+
 ### Escáner: comprobantes de pago con tarjeta + separador de miles (2026-12-20)
 - Un comprobante del datáfono (VietinBank, solo "TOTAL/TỔNG: VND 11,715,000", sin platos) salía vacío. `scan-receipt` **v59**: regla nueva para comprobantes de tarjeta (items [] pero total, moneda y nombre del comercio) y para separadores de miles (VND/IDR/KRW/CLP/COP/JPY: "11,715,000" = once millones). El cliente ya convierte el total en una sola línea cuando no hay ítems. No probado con la foto real.
 

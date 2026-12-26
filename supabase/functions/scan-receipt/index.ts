@@ -171,7 +171,7 @@ Rules:
 - category: one of exactly these — comida, mercado, bebidas, transporte, viajes, alojamiento, alquiler, hogar, ocio, compras, salud, fitness, servicios, suscripciones, seguros, regalos, otros.
   - VENUE MATTERS: "comida" = a restaurant/café/diner/food-truck with a prepared meal (a bill you'd tip on). "bebidas" = going out: bar/pub/club/bottle shop, drinks and nights out (coffee shops go to "comida"). "mercado" = a SUPERMARKET / grocery store (Aldi, Coles, Woolworths, IGA, corner shop) — many packaged products, NO table service and NO tip. If the receipt is a supermarket/grocery run, use "mercado", never "comida", even if it contains food items.
   - "alquiler" = rent / mortgage / bond receipts. "hogar" = home goods, cleaning, hardware, repairs, furniture (Bunnings, IKEA, cleaning services). "alojamiento" = hotels / Airbnb on a trip. "fitness" = gym, classes, sports gear, protein/supplements.
-- THOUSANDS SEPARATORS: in VND, IDR, KRW, CLP, COP, JPY and similar, "11,715,000" or "11.715.000" is ELEVEN MILLION — commas/dots there separate thousands, never decimals. Return total: 11715000.
+- THOUSANDS SEPARATORS: in VND, "231.481" or "231,481" is 231481 (a dot is NEVER a decimal point in VND). In VND, IDR, KRW, CLP, COP, JPY and similar, "11,715,000" or "11.715.000" is ELEVEN MILLION — commas/dots there separate thousands, never decimals. Return total: 11715000.
 - currency: ISO 4217 code detected (AUD, USD, EUR, GBP, ARS, CLP, COP, MXN…). Default EUR.
 - If you cannot read the image at all: {"description":"","subtotal":0,"total":0,"category":"otros","currency":"EUR","items":[],"fees":[],"tax":{"amount":0,"rate":0,"included":true}}`;
 
@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
     };
 
     const ok = (r: Record<string, unknown>) =>
-      json({
+      json(scaleThousands({
         description: String(r.description ?? "").trim().slice(0, 60),
         subtotal: Number(r.subtotal) || 0,
         total: Number(r.total) || 0,
@@ -218,7 +218,7 @@ Deno.serve(async (req) => {
         fees: sanitizeFees(r.fees),
         tax: sanitizeTax(r.tax),
         currency: /^[A-Z]{3}$/.test(String(r.currency ?? "").toUpperCase()) ? String(r.currency).toUpperCase() : "",
-      });
+      }));
 
     // Un solo proveedor → directo.
     if (providers.length === 1) {
@@ -362,6 +362,27 @@ function extractJson(text: string): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+/** Monedas sin decimales en la práctica (VND, IDR…): muchos tickets imprimen
+ *  "190" o "231.481" (punto = miles) y el modelo devuelve 190 / 231.481.
+ *  Si ningún precio llega a 10.000 y el total no llega a 100.000, todo está
+ *  "en miles": se multiplica por 1000 en el SERVIDOR, así también vale para
+ *  builds viejos de la app que no traen el arreglo del cliente. */
+const THOUSANDS_CCY = new Set(["VND", "IDR"]);
+function scaleThousands<T extends { total: number; subtotal: number; currency: string; items: { price: number; unitPrice: number }[]; fees: { amount: number }[]; tax: { amount: number } }>(r: T): T {
+  if (!THOUSANDS_CCY.has(r.currency)) return r;
+  const prices = [r.total, ...r.items.map((i) => i.price)];
+  if (!r.total || r.total >= 100_000 || Math.max(...prices) >= 10_000) return r;
+  const k = (n: number) => Math.round(n * 1000);
+  return {
+    ...r,
+    total: k(r.total),
+    subtotal: k(r.subtotal),
+    items: r.items.map((i) => ({ ...i, price: k(i.price), unitPrice: k(i.unitPrice) })),
+    fees: r.fees.map((f) => ({ ...f, amount: k(f.amount) })),
+    tax: { ...r.tax, amount: k(r.tax.amount) },
+  };
 }
 
 function json(body: unknown, status = 200) {
