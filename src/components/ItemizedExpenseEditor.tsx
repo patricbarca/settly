@@ -45,6 +45,8 @@ export type ItemizedResult = {
   label: string;
   amount: number;
   payerId: string;
+  /** Varios pagadores (null = pagó solo `payerId`). */
+  payments: { memberId: string; amount: number }[] | null;
   participantIds: string[];
   category: Category;
   splits: Record<string, number>;
@@ -63,6 +65,7 @@ export type ItemizedInitial = {
   fees?: { name: string; amount: number; originalAmount?: number }[];
   tip?: number;
   payerId?: string;
+  payments?: { memberId: string; amount: number }[] | null;
   category?: Category;
   /** Si true, cualquier participante puede editar este gasto (no solo quien lo creó). */
   allowEdits?: boolean;
@@ -118,6 +121,10 @@ export function ItemizedExpenseEditor({
   const [label, setLabel] = useState(initial.label ?? "");
   const [category, setCategory] = useState<Category>(initial.category ?? "comida");
   const [payerId, setPayerId] = useState(initial.payerId ?? group.meId);
+  const [multiPay, setMultiPay] = useState(!!initial.payments?.length);
+  const [pays, setPays] = useState<Record<string, string>>(() =>
+    Object.fromEntries((initial.payments ?? []).map((p) => [p.memberId, String(p.amount)])),
+  );
   const [allowEdits, setAllowEdits] = useState(initial.allowEdits ?? false);
   const [askEveryone, setAskEveryone] = useState(false);
   const [tip, setTip] = useState<number | string>(initial.tip ? String(initial.tip) : "");
@@ -371,7 +378,9 @@ export function ItemizedExpenseEditor({
       totalSplitHint = `${money(sum, group.currency)} / ${money(total, group.currency)}`;
     }
   }
-  const canSubmit = total > 0 && participants.length > 0 && totalSplitValid;
+  const paySum = r2(Object.values(pays).reduce((a, v) => a + (Number(v) || 0), 0));
+  const payValid = !multiPay || Math.abs(paySum - total) < 0.01;
+  const canSubmit = total > 0 && participants.length > 0 && totalSplitValid && payValid;
 
   function submit() {
     if (!canSubmit) return;
@@ -388,10 +397,18 @@ export function ItemizedExpenseEditor({
         rounded[target] = r2(rounded[target] + diff / 100);
       }
     }
+    const payArr = multiPay
+      ? Object.entries(pays)
+          .map(([memberId, v]) => ({ memberId, amount: r2(Number(v) || 0) }))
+          .filter((p) => p.amount > 0)
+      : [];
+    const payments = payArr.length ? payArr : null;
+    const mainPayer = payments ? payments.reduce((a, b) => (b.amount > a.amount ? b : a)).memberId : payerId;
     onSubmit({
       label: label.trim() || "Ticket",
       amount: total,
-      payerId,
+      payerId: mainPayer,
+      payments,
       participantIds: participants,
       category,
       splits: rounded,
@@ -442,12 +459,45 @@ export function ItemizedExpenseEditor({
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-muted">{t("form.paid")}</label>
-        <select value={payerId} onChange={(e) => setPayerId(e.target.value)} className="glass rounded-xl px-3 py-2 text-sm w-full mt-1">
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
-          ))}
-        </select>
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold text-muted">{t("form.paid")}</label>
+          <button type="button" onClick={() => setMultiPay(!multiPay)} className="text-xs text-muted underline">
+            {multiPay ? t("form.singlePay") : t("form.multiPay")}
+          </button>
+        </div>
+        {!multiPay ? (
+          <select value={payerId} onChange={(e) => setPayerId(e.target.value)} className="glass rounded-xl px-3 py-2 text-sm w-full mt-1">
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>{m.name}</option>
+            ))}
+          </select>
+        ) : (
+          <div className="mt-1 space-y-1">
+            {members.map((m) => (
+              <div key={m.id} className="flex items-center gap-2">
+                <Avatar name={m.name} avatar={m.avatar} initials={memberInitials(m)} size={24} />
+                <span className="text-sm flex-1 min-w-0 truncate">{m.name}</span>
+                <div className="glass rounded-lg px-2 py-1 flex items-center gap-1 w-28 shrink-0">
+                  <input
+                    value={pays[m.id] ?? ""}
+                    onChange={(e) => setPays({ ...pays, [m.id]: decimalInput(e.target.value) })}
+                    inputMode="decimal"
+                    placeholder="0"
+                    className="bg-transparent text-sm w-full text-right font-mono"
+                  />
+                  <span className="text-muted text-xs">{cur}</span>
+                </div>
+              </div>
+            ))}
+            <div className={`text-xs mt-1 ${payValid ? "text-green-600" : "text-red-500"}`}>
+              {payValid
+                ? `✓ ${t("form.paymentOk")}`
+                : paySum < total
+                ? t("form.remaining", { amt: money(total - paySum, group.currency) })
+                : t("form.over", { amt: money(paySum - total, group.currency) })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div>
