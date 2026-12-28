@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Varios pagadores en gastos por ítems (2026-12-28)
+- El editor por ítems (`ItemizedExpenseEditor`, escaneo y edición) solo tenía un "Pagó". Ahora tiene "Varios pagaron" como el formulario normal: importe por persona, aviso si no suma el total, y guarda `payments` (pagador principal = quien más puso). `ScanReceiptModal` y `ExpenseList.saveItemizedEdit` lo pasan (antes la edición borraba `payments`). `tsc` + build; no probado en pantalla. Solo web → llega a la PWA al desplegar y a iOS con el próximo build.
+
 ### Escáner: regla de "miles de dong" también en el SERVIDOR (2026-12-26, `scan-receipt` v60)
 - Caso "Dinner at restaurant" (Vietnam): el ticket imprime 231.481 (punto = miles) y se guardó 3.590,02 VND. El arreglo del cliente (`scaleThousands` en `ScanReceiptModal`) no llegaba porque la app del iPhone es un build viejo. Ahora la función multiplica ×1000 en el servidor (VND/IDR, total < 100.000 y ningún precio ≥ 10.000), así vale para cualquier build; el cliente no vuelve a escalar (ya no cumple la condición). Prompt: en VND el punto nunca es decimal. Gasto corregido en la DB (3.590.020). No probado con un ticket nuevo.
 

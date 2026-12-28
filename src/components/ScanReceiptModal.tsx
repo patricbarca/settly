@@ -329,6 +329,7 @@ export function ScanReceiptModal({
         label: r.label,
         amount: r.amount,
         payerId: r.payerId,
+        ...(r.payments ? { payments: r.payments } : {}),
         participantIds,
         category: r.category,
         date: new Date().toISOString().slice(0, 10),
