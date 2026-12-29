@@ -255,6 +255,23 @@ enum PaymentPrefs {
         return v
     }
 
+    /// Moneda del importe que da Wallet ("₫5,508,585", "VND 44.000", "A$12.50").
+    /// nil si no se reconoce: el servidor usa entonces la del Personal.
+    static func detectCurrency(_ raw: String) -> String? {
+        let up = raw.uppercased()
+        if let r = up.range(of: "\\b[A-Z]{3}\\b", options: .regularExpression) {
+            let code = String(up[r])
+            if code != "AMT" { return code }
+        }
+        let symbols: [(String, String)] = [
+            ("A$", "AUD"), ("AU$", "AUD"), ("NZ$", "NZD"), ("US$", "USD"), ("C$", "CAD"), ("S$", "SGD"),
+            ("HK$", "HKD"), ("₫", "VND"), ("Đ", "VND"), ("€", "EUR"), ("£", "GBP"), ("¥", "JPY"),
+            ("₩", "KRW"), ("฿", "THB"), ("₹", "INR"), ("₱", "PHP"), ("RP", "IDR"), ("RM", "MYR"),
+        ]
+        for (sym, code) in symbols where up.contains(sym) { return code }
+        return nil
+    }
+
     static var spanish: Bool {
         if let l = defaults.string(forKey: langKey) { return l == "es" }
         return (Locale.preferredLanguages.first ?? "en").hasPrefix("es")
@@ -288,7 +305,7 @@ enum Compat {
 }
 
 enum WalletCapture {
-    static func send(merchant: String, amount: Double, id: String) async -> Bool {
+    static func send(merchant: String, amount: Double, id: String, currency: String? = nil) async -> Bool {
         let d = PaymentPrefs.defaults
         guard let base = d.string(forKey: PaymentPrefs.apiUrlKey), !base.isEmpty,
               let key = d.string(forKey: PaymentPrefs.apiKeyKey), !key.isEmpty,
@@ -303,6 +320,7 @@ enum WalletCapture {
         let body: [String: Any] = [
             "p_token": tok, "p_id": id, "p_merchant": String(merchant.prefix(80)),
             "p_amount": amount, "p_date": PaymentPrefs.todayString(),
+            "p_currency": currency ?? "",
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
@@ -492,7 +510,7 @@ struct PaymentPromptIntent: AppIntent {
         // Modo bandeja: se guarda al momento, sin preguntar; aviso único por la noche.
         if PaymentPrefs.inboxMode, let v = PaymentPrefs.parseAmount(paid) {
             let id = UUID().uuidString
-            if !(await WalletCapture.send(merchant: shop, amount: v, id: id)) {
+            if !(await WalletCapture.send(merchant: shop, amount: v, id: id, currency: PaymentPrefs.detectCurrency(paid))) {
                 // Sin red o error: queda en cola y la app lo sube a la bandeja al abrirse.
                 PaymentPrefs.enqueue(merchant: shop, amount: paid, inbox: true, id: id)
             }
