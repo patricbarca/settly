@@ -20,6 +20,8 @@ import { ProjectionView } from "./ProjectionView";
 import { SavingTips } from "./SavingTips";
 import { ReclassifyModal } from "./ReclassifyModal";
 import { MoveToGroupModal } from "./MoveToGroupModal";
+import { CurrencyMergeBar } from "./Balances";
+import { foreignCurrencies, hasConverted } from "../lib/fxConvert";
 import { Overlay } from "./Overlay";
 import { ExpenseForm, draftToExpenseFields, type ExpenseDraft } from "./ExpenseForm";
 import { VaultNewsModal, vaultNewsHidden } from "./VaultNewsModal";
@@ -281,6 +283,10 @@ export function MySpending() {
 
           </>)}
 
+          {(mode === "converted" || mode === "byCurrency") && personal &&
+            (foreignCurrencies(personal).length > 0 || hasConverted(personal)) && (
+              <div className="mb-3"><CurrencyMergeBar group={personal} /></div>
+            )}
           {(mode === "converted" || mode === "byCurrency") && personal && (
             <SavingTips
               personal={personal}

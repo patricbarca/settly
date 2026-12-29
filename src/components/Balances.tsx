@@ -56,7 +56,7 @@ export function Balances({ group }: { group: Group }) {
 
 /** "Convertir todo a {moneda del grupo}" (tasa del día) y su inverso,
  *  "Volver a separar", que restaura cada gasto/pago a su moneda original. */
-function CurrencyMergeBar({ group }: { group: Group }) {
+export function CurrencyMergeBar({ group }: { group: Group }) {
   const t = useT();
   const main = resolveToCode(group.currency);
   const foreign = foreignCurrencies(group);
@@ -95,10 +95,14 @@ function CurrencyMergeBar({ group }: { group: Group }) {
         </span>
         <div className="min-w-0">
           <div className="text-sm font-semibold">
-            {foreign.length ? t("fx.barTitleMulti", { codes: [main, ...foreign].join(" + ") }) : t("fx.barTitleMerged", { main })}
+            {foreign.length
+              ? t(group.personal ? "fx.personalTitle" : "fx.barTitleMulti", { codes: [main, ...foreign].join(" + ") })
+              : t("fx.barTitleMerged", { main })}
           </div>
           <div className="text-xs text-muted mt-0.5">
-            {foreign.length ? t("fx.mergeHint", { codes: foreign.join(", "), main }) : t("fx.splitHint", { main })}
+            {foreign.length
+              ? t(group.personal ? "fx.personalHint" : "fx.mergeHint", { codes: foreign.join(", "), main })
+              : t("fx.splitHint", { main })}
           </div>
         </div>
       </div>
