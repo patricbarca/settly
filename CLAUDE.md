@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Apple Pay guarda la moneda del pago → iOS 1.8.5 (2026-12-29, `migrate_v37` ✅ aplicada)
+- La 1.8.4 ya captura pagos (el cierre está arreglado), pero todo entraba en la moneda del Personal (AUD) aunque se pagara en dong. `wallet_capture` gana `p_currency` (la firma vieja de 5 parámetros sigue, sin moneda) y limpia restos como "$ ." del comercio. Swift: `PaymentPrefs.detectCurrency()` saca el código/símbolo del importe de Wallet (₫, VND, A$, €…) y lo manda. `MARKETING_VERSION` → **1.8.5**. Los dos pagos de Vinmec (5.508.585 y 313.743) pasados a VND en la DB. Pendiente: "Quay Luu Niem 44" (¿44.000 ₫?) sin confirmar; la cola sin red (`drainPaymentQueue`) aún no lleva moneda. No probado en iPhone.
+
 ### Varios pagadores en gastos por ítems (2026-12-28)
 - El editor por ítems (`ItemizedExpenseEditor`, escaneo y edición) solo tenía un "Pagó". Ahora tiene "Varios pagaron" como el formulario normal: importe por persona, aviso si no suma el total, y guarda `payments` (pagador principal = quien más puso). `ScanReceiptModal` y `ExpenseList.saveItemizedEdit` lo pasan (antes la edición borraba `payments`). `tsc` + build; no probado en pantalla. Solo web → llega a la PWA al desplegar y a iOS con el próximo build.
 
