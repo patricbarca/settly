@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Mis gastos: "Convertir todo a AUD" en el Personal (2026-12-29)
+- Si el Personal tiene gastos en otra moneda (p. ej. VND de Apple Pay), Mis gastos (vistas "Todo en…" y "Por moneda") muestra la barra **"Tienes gastos personales en AUD + VND"** con **"Convertir todo a AUD"** (moneda del Personal, tasa del día) y **"Volver a separar"**. Reutiliza `CurrencyMergeBar` de `Balances` (ahora exportado; textos `fx.personalTitle/personalHint` cuando `group.personal`). Cambia los gastos guardados (`convertAll`/`revertAll` + `rewriteGroupItems`), requiere conexión. `tsc` + build; no probado en pantalla.
+
 ### Mis gastos: editar un gasto personal (incl. moneda y fecha) (2026-12-29)
 - Al tocar un gasto del Personal en Mis gastos sale **"Editar"** (junto a "Pasar a un grupo" y "Eliminar") → `ExpenseForm` en una hoja con concepto, importe, categoría, fecha y **moneda** (`currencyEditable`; solo cambia la etiqueta, no convierte; la del Personal se guarda como `null`). Guarda con `patchExpense`. Útil para los pagos de Apple Pay que entraron en AUD. `tsc` + build; no probado en pantalla. Solo web → PWA al desplegar, iOS con el próximo build.
 

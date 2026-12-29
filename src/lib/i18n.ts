@@ -1116,6 +1116,8 @@ const DICT: Record<string, { es: string; en: string }> = {
   "fx.revertOne": { es: "Volver a {code}", en: "Back to {code}" },
   "fx.rateError": { es: "No se pudo obtener el tipo de cambio. Inténtalo de nuevo.", en: "Couldn't get the exchange rate. Try again." },
   "fx.offline": { es: "Necesitas conexión para hacerlo. Inténtalo de nuevo.", en: "You need a connection for this. Try again." },
+  "fx.personalTitle": { es: "Tienes gastos personales en {codes}", en: "You have personal expenses in {codes}" },
+  "fx.personalHint": { es: "Pasa los gastos en {codes} a {main} con el cambio de hoy (se puede deshacer).", en: "Move your {codes} expenses to {main} at today's rate (can be undone)." },
   "fx.barTitleMulti": { es: "Este grupo tiene gastos en {codes}", en: "This group has expenses in {codes}" },
   "fx.barTitleMerged": { es: "Todo está convertido a {main}", en: "Everything is converted to {main}" },
   "fx.mergeHint": { es: "Cada moneda se salda por separado. Si preferís una sola cuenta, pasad todo a {main} con el cambio de hoy (se puede deshacer).", en: "Each currency is settled separately. If you'd rather have one account, move everything to {main} at today's rate (can be undone)." },
