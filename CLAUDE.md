@@ -51,6 +51,9 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Dark mode**: `[data-theme="dark"]` on `<html>`
 
 ## Recent work completed
+### Mis gastos: editar un gasto personal (incl. moneda y fecha) (2026-12-29)
+- Al tocar un gasto del Personal en Mis gastos sale **"Editar"** (junto a "Pasar a un grupo" y "Eliminar") → `ExpenseForm` en una hoja con concepto, importe, categoría, fecha y **moneda** (`currencyEditable`; solo cambia la etiqueta, no convierte; la del Personal se guarda como `null`). Guarda con `patchExpense`. Útil para los pagos de Apple Pay que entraron en AUD. `tsc` + build; no probado en pantalla. Solo web → PWA al desplegar, iOS con el próximo build.
+
 ### Apple Pay guarda la moneda del pago → iOS 1.8.5 (2026-12-29, `migrate_v37` ✅ aplicada)
 - La 1.8.4 ya captura pagos (el cierre está arreglado), pero todo entraba en la moneda del Personal (AUD) aunque se pagara en dong. `wallet_capture` gana `p_currency` (la firma vieja de 5 parámetros sigue, sin moneda) y limpia restos como "$ ." del comercio. Swift: `PaymentPrefs.detectCurrency()` saca el código/símbolo del importe de Wallet (₫, VND, A$, €…) y lo manda. `MARKETING_VERSION` → **1.8.5**. Los dos pagos de Vinmec (5.508.585 y 313.743) pasados a VND en la DB. Pendiente: "Quay Luu Niem 44" (¿44.000 ₫?) sin confirmar; la cola sin red (`drainPaymentQueue`) aún no lleva moneda. No probado en iPhone.
 
@@ -401,7 +404,7 @@ Settlia (plain wordmark — the old **Settl·iA** "iA" accent was dropped; it's 
 - **Moneda principal:** la del perfil (`user.mainCurrency`), si no la más usada en tus gastos.
 - **✅ Verificado en navegador (invitado, ES/EN, oscuro/claro):** tu parte de los gastos del grupo semilla ($102,27), gasto personal S/45 → en "Todo en USD" suma ≈$12,15 (tasa simulada) y en "Por moneda" sale un bloque PEN aparte; "Personal" no aparece en Grupos. `tsc` + `vite build` limpios.
 - **⚠️ Builds viejos de iOS (≤1.5 sin este cambio):** no conocen `personal` y mostrarán un grupo "Personal" en la lista. Inofensivo; desaparece con el build nuevo.
-- **Pendiente:** editar un gasto personal (hoy solo borrar), presupuestos por categoría, exportar CSV; la conversión usa la tasa de HOY, no la del día del gasto.
+- **Pendiente:** presupuestos por categoría, exportar CSV; la conversión usa la tasa de HOY, no la del día del gasto.
 
 ### Cabecera "Settlia" de Home: animada + se encoge al bajar + CTA Pro grande (2026-10-16)
 - El usuario eligió las opciones 1 y 3 de un mockup (artifact "Cabecera de Settlia"). `Home.tsx`: la tarjeta es **sticky** y al pasar 60 px de scroll (vuelve bajo 8 px, histéresis) pasa a una franja fina con logo al 50% y "Settlia" a 26 px; la frase y "Powered by AI" se pliegan. **Entrada animada** una vez por sesión (`sessionStorage settlia.heroIntro`): pop de la tarjeta, giro del logo y letras una a una (`.home-hero-*` en `index.css`, respeta `prefers-reduced-motion`). **Free:** el botón "Mejorar a Pro" pasa a un CTA grande con degradado, "Obtener Settlia Pro" (`pro.get`). `tsc` limpio. **Ajuste (mismo día, a pedido):** una vez compacta **se queda compacta** (no vuelve a crecer); la **barra de botones de arriba** (ayuda, info, tema, idioma) también es sticky (`App.tsx`, alto `--home-top: 48px`) y la cabecera se pega justo debajo; ambas llevan el fondo de la página (`.home-sticky-bg`, `background-attachment: fixed`) para que los totales no se vean pasando por detrás; el CTA **"Obtener Settlia Pro" va DENTRO de la tarjeta** (compacta → pastilla "Pro" a la derecha; si ya es Pro, insignia "Pro"). ✅ Verificado en navegador (invitado, 390 px, oscuro): expandida, compacta tras scroll y sigue compacta al volver arriba.
