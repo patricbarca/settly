@@ -20,6 +20,8 @@ import { ProjectionView } from "./ProjectionView";
 import { SavingTips } from "./SavingTips";
 import { ReclassifyModal } from "./ReclassifyModal";
 import { MoveToGroupModal } from "./MoveToGroupModal";
+import { Overlay } from "./Overlay";
+import { ExpenseForm, draftToExpenseFields, type ExpenseDraft } from "./ExpenseForm";
 import { VaultNewsModal, vaultNewsHidden } from "./VaultNewsModal";
 import { fixedItems } from "../lib/projection";
 import { usePlan } from "../lib/plan";
@@ -75,6 +77,7 @@ export function MySpending() {
   const [open, setOpen] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<MyItem | null>(null);
   const [moving, setMoving] = useState<MyItem | null>(null);
+  const [editItem, setEditItem] = useState<MyItem | null>(null);
 
   // Grupos con gastos míos para el desplegable (activos primero, luego archivados).
   const sources = useMemo(() => {
@@ -403,6 +406,13 @@ export function MySpending() {
                           )}
                           <button
                             className="rounded-full px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1"
+                            style={{ color: "var(--indigo)", background: "color-mix(in srgb, var(--indigo) 12%, transparent)" }}
+                            onClick={() => setEditItem(i)}
+                          >
+                            <Icon name="edit" size={13} /> {t("common.edit")}
+                          </button>
+                          <button
+                            className="rounded-full px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1"
                             style={{ color: "var(--teal)", background: "color-mix(in srgb, var(--teal) 12%, transparent)" }}
                             onClick={() => setMoving(i)}
                           >
@@ -437,6 +447,61 @@ export function MySpending() {
       {moving && personal && (() => {
         const e = personal.expenses.find((x) => x.id === moving.expenseId);
         return e ? <MoveToGroupModal personal={personal} expense={e} onClose={() => { setMoving(null); setOpen(null); }} /> : null;
+      })()}
+
+      {editItem && personal && (() => {
+        const e = personal.expenses.find((x) => x.id === editItem.expenseId);
+        if (!e) return null;
+        const close = () => { setEditItem(null); setOpen(null); };
+        const save = (d: ExpenseDraft) => {
+          const { payerId, payments, splits } = draftToExpenseFields(d);
+          const own = resolveToCode(personal.currency);
+          patchExpense(personal.id, e.id, {
+            label: d.label.trim(),
+            amount: Number(d.amount) || 0,
+            payerId,
+            payments,
+            participantIds: d.participantIds,
+            category: d.category,
+            splits,
+            ...(d.date ? { date: d.date } : {}),
+            // Solo cambia la etiqueta de moneda (sin convertir); la del Personal = null.
+            ...(d.currency ? { currency: (d.currency === own ? null : d.currency) as unknown as string } : {}),
+          });
+          close();
+        };
+        return (
+          <Overlay onClose={close}>
+            <div className="glass-strong rounded-3xl w-full max-w-md p-5 anim-pop max-h-[88dvh] overflow-y-auto" onClick={(ev) => ev.stopPropagation()}>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="font-display text-xl font-bold">{t("exp.edit")}</h3>
+                <button onClick={close} className="glass rounded-full p-1.5" aria-label={t("common.close")}><Icon name="close" size={16} /></button>
+              </div>
+              <ExpenseForm
+                group={personal}
+                amountCurrency={e.currency}
+                initial={{
+                  label: e.label,
+                  amount: e.amount,
+                  payerId: e.payerId,
+                  multiPay: false,
+                  payments: {},
+                  participantIds: e.participantIds,
+                  splitMode: "equal",
+                  splitValues: {},
+                  category: e.category,
+                  allowEdits: false,
+                  date: e.date,
+                  currency: resolveToCode(e.currency || personal.currency),
+                }}
+                currencyEditable
+                submitLabel={t("exp.edit")}
+                onSave={save}
+                onCancel={close}
+              />
+            </div>
+          </Overlay>
+        );
       })()}
 
       {confirmDel && (
